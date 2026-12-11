@@ -9,17 +9,14 @@ let book = require('../models/books');
 /* GET books List page. READ */
 router.get('/', (req, res, next) => {
   // find all books in the books collection
-  book.find((err, books) => {
-    if (err) {
-      return console.error(err);
-    }
-    else {
+  book.find()
+    .then(books => {
       res.render('books/index', {
         title: 'Books',
         books: books
       });
-    }
-  });
+    })
+    .catch(next);
 
 });
 
@@ -62,10 +59,14 @@ router.get('/:id', (req, res, next) => {
    * ADD CODE HERE *
    *****************/
 
-  book.findById(req.params.id, (err, task) => {
-    if (err) { res.send(500, err) };
-    res.render('books/details', { title: "Update the book", books: task })
-  });
+  book.findById(req.params.id)
+    .then(task => {
+      if (!task) {
+        return res.sendStatus(404);
+      }
+      res.render('books/details', { title: "Update the book", books: task });
+    })
+    .catch(next);
 });
 
 // POST - process the information passed from the details form and update the document
@@ -96,9 +97,9 @@ router.get('/delete/:id', (req, res, next) => {
    * ADD CODE HERE *
    *****************/
 
-  book.findByIdAndRemove(req.params.id)
+  book.findByIdAndDelete(req.params.id)
     .then(() => { console.log("book deleted") })
-    .catch(err => { console.log(err) });
+    .catch(next);
   res.redirect('/books');
 
 });
